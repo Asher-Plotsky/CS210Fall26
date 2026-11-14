@@ -264,22 +264,7 @@ void Adventure::printSpoilers() const {
     if (tree_.getRoot() == nullptr) {
         return;
     }
-    printSpoilers(tree_.getRoot());
-}
-
-//Could not figure out how to do it in the first method, so I made a new one.
-void Adventure::printSpoilers(Scene<Moment>* scene) const {
-    if (scene == nullptr) {
-        return;
-    }
-    if (scene->getNumChoices() == 0) {
-        std::cout << scene->getData()->getText() << std::endl;
-        std::cout << std::endl;
-        return;
-    }
-    for (int i = 0; i < scene->getNumChoices(); i++) {
-        printSpoilers(scene->getChoice(i));
-    }
+    printEndings(tree_.getRoot(), "");
 }
 
 // TODO 16: print every ending below scene.

@@ -38,7 +38,7 @@ LABEL Search the surrounding area.
       SCENE The creature mauls you and runs away.
       HP -8
       LOOT 0
-      ITEM None
+      ITEM none
       CHOICES 2
       LABEL Walk away.
         SCENE You step onto a bear trap.
@@ -169,8 +169,8 @@ LABEL Pick a direction and start walking.
   LABEL Keep walking.
     SCENE Staying your course, you reach a lake. Something is glowing inside it.
     HP 0
-    LOOT
-    ITEM
+    LOOT 0
+    ITEM none
     CHOICES 2
     LABEL Swim towards the glowing spot.
       SCENE You get trapped underwater for a lot longer than expected.
