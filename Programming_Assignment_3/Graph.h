@@ -24,6 +24,9 @@ public:
     // TODO 1: make the adjacency array. Every vertex starts with no neighbors.
     Graph(int capacity) : adj_(nullptr), capacity_(capacity), numVertices_(0), numEdges_(0) {
         adj_ = new Node<int>*[capacity_];
+        for (int i = 0; i < capacity_; i++) {
+            adj_[i] = nullptr;
+        }
     }
 
     // TODO 2: free every node, every int it holds, and the adjacency array.
@@ -32,12 +35,12 @@ public:
             Node<int>* temp = neighbors(i);
             while (temp != nullptr) {
                 Node<int>* newTemp = temp->next;
+                delete temp->data;
                 delete temp;
                 temp = newTemp;
             }
         }
         delete[] adj_;
-        adj_ = nullptr;
     }
 
     // Adds a vertex and returns its number. Returns -1 if the graph is full. GIVEN.
@@ -71,14 +74,27 @@ public:
     //     count the edge once, and return true.
     bool addEdge(int a, int b) {
         if (neighbors(a) != nullptr && neighbors(b) != nullptr && a != b && !hasEdge(a, b)) {
-
+            Node<int>* temp = new Node<int>(new int(a));
+            Node<int>* temp2 = new Node<int>(new int(b));
+            temp->next = adj_[b];
+            adj_[b] = temp;
+            temp2->next = adj_[a];
+            adj_[a] = temp2;
+            numEdges_++;
+            return true;
         }
         return false;
     }
 
     // TODO 5: how many neighbors does v have?
     int degree(int v) const {
-        return 0;
+        int count = 0;
+        Node<int>* temp = neighbors(v);
+        while (temp != nullptr) {
+            count++;
+            temp = temp->next;
+        }
+        return count;
     }
 
     // The first node in v's chain. Walk it with ->next. GIVEN.
