@@ -29,9 +29,15 @@ public:
     // TODO 2: free every node, every int it holds, and the adjacency array.
     ~Graph() {
         for (int i = 0; i < capacity_; i++) {
-            delete adj_[i];
+            Node<int>* temp = neighbors(i);
+            while (temp != nullptr) {
+                Node<int>* newTemp = temp->next;
+                delete temp;
+                temp = newTemp;
+            }
         }
-        delete adj_;
+        delete[] adj_;
+        adj_ = nullptr;
     }
 
     // Adds a vertex and returns its number. Returns -1 if the graph is full. GIVEN.
@@ -45,6 +51,16 @@ public:
 
     // TODO 3: is there an edge between a and b?
     bool hasEdge(int a, int b) const {
+        if (a == b) {
+            return false;
+        }
+        Node<int>* temp = neighbors(a);
+        while (temp != nullptr) {
+            if (*(temp->data) == b) {
+                return true;
+            }
+            temp = temp->next;
+        }
         return false;
     }
 
@@ -54,6 +70,9 @@ public:
     //   - Otherwise put b at the FRONT of a's chain, put a at the FRONT of b's chain,
     //     count the edge once, and return true.
     bool addEdge(int a, int b) {
+        if (neighbors(a) != nullptr && neighbors(b) != nullptr && a != b && !hasEdge(a, b)) {
+
+        }
         return false;
     }
 
