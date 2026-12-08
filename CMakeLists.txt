@@ -47,3 +47,4 @@ add_executable(Programming_Assignment_2 Programming_Assignment_2/main.cpp
 configure_file(Programming_Assignment_2/bee_movie.txt Programming_Assignment_2/bee_movie.txt COPYONLY)
 configure_file(Programming_Assignment_2/bad_story.txt Programming_Assignment_2/bad_story.txt COPYONLY)
 configure_file(Programming_Assignment_2/my_story.txt Programming_Assignment_2/my_story.txt COPYONLY)
+add_executable(Week12 Week12/main.cpp)
