@@ -88,7 +88,51 @@ Network::~Network() {
 //       Error: unknown line: <line>
 //   - Return false right after printing any error. Return true at the end.
 bool Network::load(const std::string& fileName) {
-    return false;
+    std::ifstream in(fileName);
+    if (!in.is_open()) {
+        std::cout << "Error: could not open file " << fileName << std::endl;
+        return false;
+    }
+    std::string line;
+    std::string first, rest;
+    while (std::getline(in, line)) {
+        splitFirst(line, first, rest);
+        if (first == "PERSON") {
+            splitFirst(rest, first, rest);
+            if (index_.contains(first)) {
+                std::cout << "Error: " << first << " is listed twice." << std::endl;
+                return false;
+            }
+            int loc = graph_.addVertex();
+            people_[loc] = new Person(first, rest);
+            index_.insert({people_[loc]->getName(), loc});
+        }
+        else if (first == "FRIENDS") {
+            splitFirst(rest, first, rest);
+            if (!index_.contains(first)) {
+                std::cout << "Error: " << first << " is not in network." << std::endl;
+                return false;
+            }
+            if (!index_.contains(rest)) {
+                std::cout << "Error: " << rest << " is not in network." << std::endl;
+                return false;
+            }
+            if (first == rest) {
+                std::cout << "Error: bad friendship " << first << " " << rest << "." << std::endl;
+                return false;
+            }
+            if (graph_.hasEdge(index_.at(first), index_.at(rest))) {
+                std::cout << "Error: bad friendship " << first << " " << rest << "." << std::endl;
+                return false;
+            }
+            graph_.addEdge(index_.at(first), index_.at(rest));
+        }
+        else {
+            std::cout << "Error: unknown line: " << line << std::endl;
+            return false;
+        }
+    }
+    return true;
 }
 
 // ===================== SEARCHING =====================
@@ -100,6 +144,7 @@ bool Network::load(const std::string& fileName) {
 //   - Use Queue<int>. enqueue(new int(v)). Every pointer you dequeue, you delete.
 //   - Visit neighbors in the order neighbors() gives them.
 void Network::bfs(int start, int* parent, int* dist) const {
+
 }
 
 // TODO 10: print how a and b are connected.

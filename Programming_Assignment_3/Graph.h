@@ -73,7 +73,7 @@ public:
     //   - Otherwise put b at the FRONT of a's chain, put a at the FRONT of b's chain,
     //     count the edge once, and return true.
     bool addEdge(int a, int b) {
-        if (neighbors(a) != nullptr && neighbors(b) != nullptr && a != b && !hasEdge(a, b)) {
+        if (!(a < 0) || !(a >= numVertices_) || !(b < 0) || !(b >= numVertices_) && a != b && !hasEdge(a, b)) {
             Node<int>* temp = new Node<int>(new int(a));
             Node<int>* temp2 = new Node<int>(new int(b));
             temp->next = adj_[b];
