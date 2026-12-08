@@ -235,7 +235,28 @@ void Network::suggestFriends(const std::string& name) const {
         std::cout << "Error: " << name << " is not in the network." << std::endl;
         return;
     }
+    std::string friends = " " + name + " ";
+    Node<int>* curr = graph_.neighbors(index_.at(name));
+    while (curr != nullptr) {
+        std::string currName = people_[*curr->data]->getName();
+        friends += currName + " ";
+        curr = curr->next;
+    }
     std::cout << "Friend suggestions for " << name << ":" << std::endl;
+    for (int i = 0; i < graph_.numVertices() && people_[i] != nullptr; i++) {
+        if (friends.find(" " + people_[i]->getName() + " ") == std::string::npos) {
+            Node<int>* subcurr = graph_.neighbors(i);
+            int matches = 0;
+            while (subcurr != nullptr) {
+                if (friends.find(" " + people_[*subcurr->data]->getName() + " ") != std::string::npos && people_[*subcurr->data]->getName() != name) {
+                    matches++;
+                }
+                subcurr = subcurr->next;
+            }
+            std::cout << people_[i]->getName() << " (" << matches << " mutual)" << std::endl;
+            delete subcurr;
+        }
+    }
 }
 
 // ===================== GROUPS =====================
@@ -244,6 +265,15 @@ void Network::suggestFriends(const std::string& name) const {
 //   - Must be recursive.
 //   - group[w] is 0 if w has not been given a group yet.
 void Network::markGroup(int v, int* group, int groupNumber) const {
+    group[v] = groupNumber;
+    Node<int>* curr = graph_.neighbors(v);
+    while (curr != nullptr) {
+        int currNode = *curr->data;
+        if (group[currNode] == 0) {
+            markGroup(currNode, group, groupNumber);
+        }
+        curr = curr->next;
+    }
 }
 
 // TODO 13: print every friend group.
@@ -255,6 +285,43 @@ void Network::markGroup(int v, int* group, int groupNumber) const {
 //       Group <g> (<size>): <name>, <name>, ...
 //     with names in vertex order.
 void Network::friendGroups() const {
+    int* group = new int[graph_.numVertices()];
+    for (int v = 0; v < graph_.numVertices(); v++) {
+        group[v] = 0;
+    }
+    int groups = 0;
+
+    for (int v = 0; v < graph_.numVertices(); v++) {
+        if (group[v] == 0) {
+            markGroup(v, group, ++groups);
+        }
+    }
+    int amount;
+    std::cout << "Friend groups: " << groups << std::endl;
+    for (int v = 1; v <= groups; v++) {
+        std::cout << "Group: " << v << " (";
+        amount = 0;
+        for (int i = 0; i < graph_.numVertices(); i++) {
+            if (group[i] == v) {
+                amount++;
+            }
+        }
+        std::cout << amount << ") ";
+        int j = 0;
+        for (int i = 0; i < graph_.numVertices(); i++) {
+            if (group[i] == v) {
+                if (j < amount - 1) {
+                    j++;
+                    std::cout << people_[i]->getName() << ", ";
+                }
+                else {
+                    std::cout << people_[i]->getName() << std::endl;
+                    break;
+                }
+            }
+        }
+    }
+    delete[] group;
 }
 
 // ===================== STATS =====================
