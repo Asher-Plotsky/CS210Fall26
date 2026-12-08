@@ -3,6 +3,7 @@
 //
 #include "Network.h"
 #include <iostream>
+#include <queue>
 
 // ===================== GIVEN HELPERS (do not change) =====================
 
@@ -144,7 +145,28 @@ bool Network::load(const std::string& fileName) {
 //   - Use Queue<int>. enqueue(new int(v)). Every pointer you dequeue, you delete.
 //   - Visit neighbors in the order neighbors() gives them.
 void Network::bfs(int start, int* parent, int* dist) const {
-
+    Queue<int>* q = new Queue<int>();
+    for (int i = 0; i < graph_.numVertices(); i++) {
+        parent[i] = -1;
+        dist[i] = -1;
+    }
+    dist[start] = 0;
+    q->enqueue(new int(start));
+    while (!q->isEmpty()) {
+        int* v = q->dequeue();
+        int curr = *v;
+        delete v;
+        Node<int>* currNode = graph_.neighbors(curr);
+        while (currNode != nullptr) {
+            if (dist[*currNode->data] == -1) {
+                dist[*currNode->data] = 1 + dist[curr];
+                parent[*currNode->data] = curr;
+                q->enqueue(new int(*currNode->data));
+            }
+            currNode = currNode->next;
+        }
+    }
+    delete q;
 }
 
 // TODO 10: print how a and b are connected.
@@ -159,6 +181,42 @@ void Network::bfs(int start, int* parent, int* dist) const {
 //       Path: <a> -> <name> -> ... -> <b>
 //   Hint: parent[] walks the path BACKWARD, from b to a.
 void Network::degreesOfSeparation(const std::string& a, const std::string& b) const {
+    if (!index_.contains(a)) {
+        std::cout << "Error: " << a << " is not in the network." << std::endl;
+        return;
+    }
+    if (!index_.contains(b)) {
+        std::cout << "Error: " << b << " is not in the network." << std::endl;
+        return;
+    }
+    if (a == b) {
+        std::cout << "That is the same person." << std::endl;
+        return;
+    }
+    int* dist = new int[graph_.numVertices()];
+    int* parent = new int[graph_.numVertices()];
+    bfs(index_.at(a), parent, dist);
+    if (dist[index_.at(b)] == -1) {
+        std::cout << a << " and " << b << " are not connected." << std::endl;
+        delete[] dist;
+        delete[] parent;
+        return;
+    }
+    std::cout << "Degrees of separation: " << dist[index_.at(b)] << std::endl;
+    int* path = new int[dist[index_.at(b)]];
+    int curr = parent[index_.at(b)];
+    for (int i = dist[index_.at(b)] - 1; i >= 0; i--){
+        path[i] = curr;
+        curr = parent[curr];
+    }
+    std::cout << "Path: ";
+    for (int i = 0; i < dist[index_.at(b)]; i++) {
+        std::cout << people_[path[i]] << " -> ";
+    }
+    std::cout << b << std::endl;
+    delete[] path;
+    delete[] parent;
+    delete[] dist;
 }
 
 // TODO 11: suggest new friends for name: friends of friends who are not
@@ -173,6 +231,11 @@ void Network::degreesOfSeparation(const std::string& a, const std::string& b) co
 //     If there are none, print:
 //         (none)
 void Network::suggestFriends(const std::string& name) const {
+    if (!index_.contains(name)) {
+        std::cout << "Error: " << name << " is not in the network." << std::endl;
+        return;
+    }
+    std::cout << "Friend suggestions for " << name << ":" << std::endl;
 }
 
 // ===================== GROUPS =====================
