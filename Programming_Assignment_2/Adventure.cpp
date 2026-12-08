@@ -66,18 +66,24 @@ bool Adventure::load(const std::string& fileName) {
     std::ifstream in(fileName);
     if (!in.is_open()) {
         std::cout << "Error: could not open file <" << fileName << ">" << std::endl;
+        in.close();
         return false;
     }
     try
     {
         std::string line;
         if (!std::getline(in, line)) {
+            in.close();
             return false;
         }
         if (line.find("START_HP") != std::string::npos) {
             line = line.substr(8);
             startHp_ = std::stoi(line);
-            tree_.setRoot(readScene(in, "START"));
+            Scene<Moment>* root = readScene(in, "START");
+            if (root == nullptr) {
+                return false;
+            }
+            tree_.setRoot(root);
             in.close();
             return true;
         }
@@ -102,51 +108,54 @@ Scene<Moment>* Adventure::readScene(std::ifstream& in, const std::string& label)
     std::string line;
     int hp;
     std::string text;
-    int level;
     int choice;
+    int loot;
+    std::string item;
+    std::string labels;
     for (int i = 0; i < 5; i++) {
         if (!std::getline(in, line)) {
             return nullptr;
         }
-        level = line.substr(0, line.find_first_not_of(" ")).length() / 2;
         line.erase(0,line.find_first_not_of(" "));
         if (line.find("HP") != std::string::npos) {
             hp = std::stoi(line.substr(2));
         }
         if (line.find("LOOT") != std::string::npos) {
-
+            loot = std::stoi(line.substr(4));
         }
         if (line.find("ITEM") != std::string::npos) {
-
+            item = line.substr(4);
+            item = item.erase(0,item.find_first_not_of(" "));
         }
         if (line.find("CHOICES") != std::string::npos) {
-            if (std::stoi(line.substr(5)) > Scene<Moment>::MAX_CHOICES || std::stoi(line.substr(5)) < 0) {
-                std::cout << "Error: scene " << text <<" has " << line.substr(5) << " choices. The limit is 3." << std::endl;
+            if (std::stoi(line.substr(7)) > Scene<Moment>::MAX_CHOICES || std::stoi(line.substr(7)) < 0) {
+                std::cout << "Error: scene " << text <<" has " << line.substr(7) << " choices. The limit is 3." << std::endl;
                 return nullptr;
             }
-            choice = std::stoi(line.substr(5));
+            choice = std::stoi(line.substr(7));
         }
         if (line.find("SCENE") != std::string::npos) {
             text = line.substr(5);
             text = text.erase(0,text.find_first_not_of(" "));
         }
     }
-    for (int i = 0; i < choice; i++) {
-        while (true) {
-            if (!std::getline(in, line)) {
+    Moment* data_ = new Moment(text, labels, hp, loot, item);
+    Scene<Moment>* scene = new Scene<Moment>(data_, choice);
+    for (int i = 0; i < scene -> getNumChoices(); i++) {
+        if (!std::getline(in, line)) {
+            return nullptr;
+        }
+        if (line.find("LABEL") != std::string::npos){
+            line.erase(0,line.find_first_not_of(" "));
+            labels = line.substr(5);
+            labels = labels.erase(0,labels.find_first_not_of(" "));
+            scene -> setChoice(i, readScene(in, labels));
+            if (scene -> getChoice(i) == nullptr) {
                 return nullptr;
-            }
-            if (line.find("Label") != std::string::npos){
-                text = line.substr(5);
-                text = text.erase(0,text.find_first_not_of(" "));
-                if (readScene(in, text) == nullptr) {
-                    return nullptr;
-                }
-                break;
             }
         }
     }
-    return nullptr;
+    return scene;
 }
 
 // ===================== PLAYING =====================
@@ -193,7 +202,49 @@ int Adventure::askChoice(int numChoices) {
 // and then print the bag.
 // The bag is a List<Item>. Start with HP = startHp_ and loot = 0.
 void Adventure::play() {
+    Scene<Moment>* scene = tree_.getRoot();
+    int hp = startHp_;
+    int loot = 0;
+    List<Item> bag;
 
+    while (scene != nullptr)
+    {
+        hp += scene -> getData() -> getHpChange();
+        loot += scene -> getData() -> getLoot();
+        std::cout << "----------------------------------------" << std::endl;
+        std::cout << scene -> getData() -> getText() << std::endl;
+        if (!scene -> getData() -> getItem().empty()) {
+            Item item = scene -> getData() -> getItem();
+            if (bag.search(item)) {
+                std::cout << "You already have: " << item << std::endl;
+            }
+            else {
+                bag.addFront(new Item(item));
+                std::cout << "You picked up: " << item << std::endl;
+            }
+        }
+
+        std::cout << "HP: " << hp << "  Loot: " << loot << std::endl;
+        if (hp <= 0) {
+            std::cout << "Your HP hit 0. GAME OVER." << std::endl;
+            break;
+        }
+        if (scene -> getNumChoices() == 0) {
+            std::cout << "THE END." << std::endl;
+            break;
+        }
+        for (int i = 0; i < scene -> getNumChoices(); i++) {
+            std::cout << "[" << i + 1 << "] " << scene -> getChoice(i) -> getData() -> getLabel() << std::endl;
+        }
+        int choice = askChoice(scene -> getNumChoices());
+        if (choice == 0) {
+            break;
+        }
+        scene = scene -> getChoice(choice - 1);
+    }
+    std::cout << "Final HP: " << hp << "  Final loot: " << loot << std::endl;
+    std::cout << "Inventory: (" << bag.size() << " items):" << std::endl;
+    bag.print();
 }
 
 // ===================== ANALYZING =====================
@@ -203,9 +254,9 @@ void Adventure::play() {
 //   Endings: <count>
 //   Longest playthrough: <height> choices
 void Adventure::printStats() const {
-    std::cout << tree_.countScenes() << std::endl;
-    std::cout << tree_.countEndings() << std::endl;
-    std::cout << std::to_string(tree_.height()) << std::endl;
+    std::cout << "Scenes: " << tree_.countScenes() << std::endl;
+    std::cout << "Endings: " << tree_.countEndings() << std::endl;
+    std::cout << "Longest playthrough: " << std::to_string(tree_.height()) << " choices" <<std::endl;
 }
 
 // TODO 15: print every ending in the story, one per line.
@@ -213,21 +264,7 @@ void Adventure::printSpoilers() const {
     if (tree_.getRoot() == nullptr) {
         return;
     }
-    printSpoilers(tree_.getRoot());
-}
-
-//Could not figure out how to do it in the first method, so I made a new one.
-void Adventure::printSpoilers(Scene<Moment>* scene) const {
-    if (scene == nullptr) {
-        return;
-    }
-    if (scene->getNumChoices() == 0) {
-        std::cout <<scene->getData()->getText() << std::endl;
-        return;
-    }
-    for (int i = 0; i < scene->getNumChoices(); i++) {
-        printSpoilers(scene->getChoice(i));
-    }
+    printEndings(tree_.getRoot(), "");
 }
 
 // TODO 16: print every ending below scene.
@@ -270,6 +307,65 @@ void Adventure::printEndings(Scene<Moment>* scene, const std::string& path) cons
 //     Loot: <loot>
 //     Result: died               (or "Result: reached an ending")
 void Adventure::greedyRun() const {
+    std::string path = "";
+    int loot = 0;
+    int hp = startHp_;
+    int choice = -1;
+    Scene<Moment>* scene = tree_.getRoot();
+    Scene<Moment>* next = nullptr;
+    std::cout << "Greedy Advisor: " << std::endl;
+
+    if (scene == nullptr) {
+        std::cout << "  Path: " << path << std::endl;
+        std::cout << "  Loot: " << loot << std::endl;
+        std::cout << "  Result: Did not Start" << std::endl;
+        return;
+    }
+
+    while (scene != nullptr && hp > 0) {
+        if (scene->getNumChoices() == 0) {
+            std::cout << "  Path: " << path << std::endl;
+            std::cout << "  Loot: " << loot << std::endl;
+            std::cout << "  Result: Reached an ending" << std::endl;
+            return;
+        }
+
+        int most = -99999999;
+        next = nullptr;
+        choice = -1;
+
+        for (int i = 0; i < scene->getNumChoices(); i++) {
+            if (scene->getChoice(i) == nullptr) {
+                continue;
+            }
+
+            if (scene->getChoice(i)->getData()->getLoot() > most) {
+                most = scene->getChoice(i)->getData()->getLoot();
+                next = scene->getChoice(i);
+                choice = i;
+            }
+        }
+
+        if (next == nullptr) {
+            break;
+        }
+
+        scene = next;
+
+        loot += scene->getData()->getLoot();
+        hp += scene->getData()->getHpChange();
+
+        if (path == "") {
+            path += std::to_string(choice + 1);
+        }
+        else {
+            path += "-" + std::to_string(choice + 1);
+        }
+    }
+
+    std::cout << "  Path: " << path << std::endl;
+    std::cout << "  Loot: " << loot << std::endl;
+    std::cout << "  Result: Died" << std::endl;
 }
 
 // TODO 18: the best total loot you can collect from scene down to an ending,
@@ -278,7 +374,40 @@ void Adventure::greedyRun() const {
 //   - Put the path of the best run into bestPath.
 //   - Must be recursive and look at every choice.
 int Adventure::bestLoot(Scene<Moment>* scene, int hp, const std::string& path, std::string& bestPath) const {
-    return -1;
+    if (scene == nullptr || scene -> getData() -> getHpChange() + hp <= 0 ) {
+        return -1;
+    }
+    hp += scene -> getData()->getHpChange();
+    int loot = scene -> getData() -> getLoot();
+    int currBest = -1;
+    std::string currBestPath;
+    if (scene -> getNumChoices() == 0) {
+        bestPath = path;
+        return loot;
+    }
+    for (int i = 0; i < scene -> getNumChoices(); i++) {
+        if (scene -> getChoice(i) == nullptr) {
+            continue;
+        }
+        std::string currPath;
+        if (path == "") {
+            currPath = std::to_string(i + 1);
+        }
+        else {
+            currPath = path + "-" + std::to_string(i + 1);
+        }
+        std::string childBestPath;
+        int curr = bestLoot(scene->getChoice(i), hp, currPath, childBestPath);
+        if (curr != -1 && curr > currBest) {
+            currBest = curr;
+            currBestPath = childBestPath;
+        }
+    }
+    if (currBest == -1) {
+        return -1;
+    }
+    bestPath = currBestPath;
+    return loot + currBest;
 }
 
 // TODO 19: the optimal advisor. Use bestLoot from the first scene.
@@ -291,5 +420,15 @@ int Adventure::bestLoot(Scene<Moment>* scene, int hp, const std::string& path, s
 //   Optimal advisor
 //     Result: no path survives this story
 void Adventure::optimalRun() const {
-
+    std::string bestPath = "";
+    int win = bestLoot(tree_.getRoot(), startHp_, "", bestPath);
+    if (win == -1) {
+        std::cout << "Optimal advisor" << std::endl;
+        std::cout << "  Result: no path survives this story" << std::endl;
+        return;
+    }
+    std::cout << "Optimal advisor" << std::endl;
+    std::cout << "  Path: " << bestPath << std::endl;
+    std::cout << "  Loot: " << win << std::endl;
+    std::cout << "  Result: reached an ending" << std::endl;
 }

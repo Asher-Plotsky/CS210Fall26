@@ -46,5 +46,17 @@ add_executable(Programming_Assignment_2 Programming_Assignment_2/main.cpp
         Programming_Assignment_2/StoryTree.h)
 configure_file(Programming_Assignment_2/bee_movie.txt Programming_Assignment_2/bee_movie.txt COPYONLY)
 configure_file(Programming_Assignment_2/bad_story.txt Programming_Assignment_2/bad_story.txt COPYONLY)
-configure_file(Programming_Assignment_2/my_story.txt Programming_Assignment_2/my_story.txt COPYONLY)
-add_executable(Week12 Week12/main.cpp)
+configure_file(Programming_Assignment_2/Forest.txt Programming_Assignment_2/Forest.txt COPYONLY)
+add_executable(Programming_Assignment_3 Programming_Assignment_3/main.cpp
+        Programming_Assignment_3/Graph.h
+        Programming_Assignment_3/Network.cpp
+        Programming_Assignment_3/Network.h
+        Programming_Assignment_3/Node.h
+        Programming_Assignment_3/Person.h
+        Programming_Assignment_3/Queue.h)
+add_executable(network Programming_Assignment_3/main.cpp
+        Programming_Assignment_3/Network.cpp)
+configure_file(Programming_Assignment_3/sdsu_network.txt Programming_Assignment_3/sdsu_network.txt COPYONLY)
+configure_file(Programming_Assignment_3/bad_network.txt Programming_Assignment_3/bad_network.txt COPYONLY)
+configure_file(Programming_Assignment_3/my_network.txt Programming_Assignment_3/my_network.txt COPYONLY)
+configure_file(Programming_Assignment_3/harness_input.txt Programming_Assignment_3/harness_input.txt COPYONLY)
