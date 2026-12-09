@@ -2,6 +2,8 @@
 // Created by asher on 12/6/2026.
 //
 #include "Network.h"
+
+#include <algorithm>
 #include <iostream>
 #include <queue>
 
@@ -97,6 +99,9 @@ bool Network::load(const std::string& fileName) {
     std::string line;
     std::string first, rest;
     while (std::getline(in, line)) {
+        if (std::all_of(line.begin(), line.end(), isspace)) {
+            continue;
+        }
         splitFirst(line, first, rest);
         if (first == "PERSON") {
             splitFirst(rest, first, rest);
@@ -211,7 +216,7 @@ void Network::degreesOfSeparation(const std::string& a, const std::string& b) co
     }
     std::cout << "Path: ";
     for (int i = 0; i < dist[index_.at(b)]; i++) {
-        std::cout << people_[path[i]] << " -> ";
+        std::cout << people_[path[i]]->getName() << " -> ";
     }
     std::cout << b << std::endl;
     delete[] path;
@@ -345,5 +350,20 @@ void Network::printStats() const {
 
 // EXTRA CREDIT. Replace the line below. See the assignment PDF, Section 9.
 void Network::hashReport() const {
-    std::cout << "Extra credit not done." << std::endl;
+    std::cout << "Names: " << index_.size() << std::endl;
+    std::cout << "Buckets: " << index_.bucket_count() << std::endl;
+    std::cout << "Load Factor: " << index_.load_factor() << std::endl;
+    for (int i = 0; i < index_.bucket_count(); i++) {
+        if (index_.bucket_size(i) != 0) {
+            std::cout << "Bucket " << i << " ";
+            for (int j = 0; j < index_.bucket_size(i); j++) {
+                std::cout << "#";
+            }
+            std::cout << " ";
+            for (auto it = index_.begin(i); it != index_.end(i); ++it) {
+                std::cout << it->first << " ";
+            }
+            std::cout << std::endl;
+        }
+    }
 }
