@@ -1,1 +1,37 @@
-PERSON Me Replace this file with YOUR network. See Section 10 of the assignment.
+PERSON Hornet The princess of Hallownest who is part weaver
+PERSON Lace A being made of silk who acts as an antagonist to Hornet
+PERSON Shakra A friendly warrior who happens to be a cartographer
+PERSON Sherma A kind fellow who looks after any pilgrims he meets during his journey
+PERSON Pilby A pilgrim traveling throughout Pharloom
+PERSON Garmond A chivalrous man who fights alongside Zaza
+PERSON Zaza Garmonds traveling companion
+PERSON Widow A weaver whose silk was bound
+PERSON Phantom A being made of silk who operates the exhaust organ
+PERSON Grand_Mother_Silk A higher being, mother of all weavers
+PERSON First_Sinner A weaver who rebelled against the Grand Mother Silk
+PERSON Trobbio A traveling performer
+PERSON Pebb A merchant in the town of Bone Bottom
+PERSON Grindle A thief who steals from easy targets
+PERSON Nyleth One of the ancient hearts of Pharloom, the center of the Shellwood
+PERSON Seth Nyleths guardian
+PERSON Mooshka The master of the caravan of fleas
+PERSON Vog A flea hunter who travels alongside the caravan
+
+FRIENDS Hornet Shakra
+FRIENDS Hornet Seth
+FRIENDS Hornet Sherma
+FRIENDS Hornet Pilby
+FRIENDS Hornet Garmond
+FRIENDS Lace Widow
+FRIENDS Lace Phantom
+FRIENDS Lace Grand_Mother_Silk
+FRIENDS Sherma Pilby
+FRIENDS Pilby Pebb
+FRIENDS Garmond Zaza
+FRIENDS Widow First_Sinner
+FRIENDS Phantom Grand_Mother_Silk
+FRIENDS Grand_Mother_Silk First_Sinner
+FRIENDS Nyleth Seth
+FRIENDS Hornet Mooshka
+FRIENDS Seth Mooshka
+FRIENDS Vog Mooshka

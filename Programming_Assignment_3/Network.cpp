@@ -353,8 +353,12 @@ void Network::hashReport() const {
     std::cout << "Names: " << index_.size() << std::endl;
     std::cout << "Buckets: " << index_.bucket_count() << std::endl;
     std::cout << "Load Factor: " << index_.load_factor() << std::endl;
+    int longest = 0;
     for (int i = 0; i < index_.bucket_count(); i++) {
         if (index_.bucket_size(i) != 0) {
+            if (index_.bucket_size(i) > longest) {
+                longest = index_.bucket_size(i);
+            }
             std::cout << "Bucket " << i << " ";
             for (int j = 0; j < index_.bucket_size(i); j++) {
                 std::cout << "#";
@@ -366,4 +370,5 @@ void Network::hashReport() const {
             std::cout << std::endl;
         }
     }
+    std::cout << "Longest chain: " << longest << std::endl;
 }
